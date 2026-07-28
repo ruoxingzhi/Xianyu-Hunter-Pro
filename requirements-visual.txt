@@ -1,0 +1,5 @@
+# Visual matching runtime dependencies. They are also listed in requirements.txt
+# so release builds can run local image similarity without a separate install step.
+Pillow>=10.0
+numpy>=1.26
+onnxruntime>=1.17

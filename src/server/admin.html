@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xianyu Hunter Pro - 控制台</title>
+    <style>
+        :root {
+            --bg: #f6f7fb;
+            --surface: #ffffff;
+            --surface-soft: #f9fafb;
+            --line: #e5e7eb;
+            --text: #101827;
+            --muted: #667085;
+            --brand: #2563eb;
+            --brand-strong: #1d4ed8;
+            --ok: #138a4d;
+            --ok-bg: #e8f8ef;
+            --warn: #b45309;
+            --warn-bg: #fff4df;
+            --danger: #d92d20;
+            --danger-bg: #fff0ee;
+            --shadow: 0 18px 45px rgba(16, 24, 39, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                linear-gradient(180deg, rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0) 260px),
+                var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+            font-size: 14px;
+        }
+
+        button, input, select, textarea { font: inherit; }
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: #fff;
+            background: var(--brand);
+            cursor: pointer;
+            transition: background .15s, transform .15s;
+        }
+        button:hover { background: var(--brand-strong); }
+        button:active { transform: translateY(1px); }
+        button.secondary { color: var(--text); background: #eef2ff; }
+        button.secondary:hover { background: #e0e7ff; }
+        button.danger { background: var(--danger); }
+        button.danger:hover { background: #b42318; }
+        button.ghost { color: var(--muted); background: transparent; border: 1px solid var(--line); }
+        button:disabled { opacity: .45; cursor: not-allowed; }
+
+        input, select, textarea {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--text);
+            outline: 0;
+        }
+        input, select { height: 42px; padding: 0 12px; }
+        textarea { min-height: 74px; padding: 12px; resize: vertical; }
+        input:focus, select:focus, textarea:focus {
+            border-color: rgba(37, 99, 235, .55);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+        }
+
+        .app { max-width: 1240px; margin: 0 auto; padding: 28px 22px 44px; }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+        .brandline { display: flex; align-items: center; gap: 14px; }
+        .mark {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(135deg, #2563eb, #14b8a6);
+            box-shadow: 0 12px 24px rgba(37, 99, 235, .26);
+            font-weight: 800;
+        }
+        h1 { margin: 0; font-size: 26px; letter-spacing: 0; }
+        .sub { color: var(--muted); margin-top: 5px; }
+        .status-strip { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+        .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-height: 32px;
+            padding: 7px 11px;
+            border-radius: 999px;
+            font-size: 13px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            color: var(--muted);
+        }
+        .pill.ok { color: var(--ok); background: var(--ok-bg); border-color: #b7ebca; }
+        .pill.warn { color: var(--warn); background: var(--warn-bg); border-color: #fedf89; }
+        .pill.bad { color: var(--danger); background: var(--danger-bg); border-color: #fecdca; }
+        .pill.neutral { color: var(--muted); background: #f8fafc; border-color: var(--line); }
+        .pairing-pill {
+            min-height: 32px;
+            padding: 7px 11px;
+            color: var(--brand);
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            box-shadow: none;
+            cursor: pointer;
+        }
+        .pairing-pill:hover { color: var(--brand-strong); background: #dbeafe; }
+        .pairing-pill:focus-visible { outline: 3px solid rgba(37, 99, 235, .18); outline-offset: 2px; }
+        .pairing-pill:disabled { color: var(--muted); background: #f8fafc; border-color: var(--line); }
+        .pairing-pill .pairing-code { font-family: Consolas, "Courier New", monospace; font-size: 15px; letter-spacing: 0; }
+        .pairing-pill .pairing-expiry { padding-left: 8px; border-left: 1px solid currentColor; opacity: .72; font-size: 12px; }
+        .pairing-pill.copied { color: var(--ok); background: var(--ok-bg); border-color: #b7ebca; }
+        .dot { width: 8px; height: 8px; border-radius: 99px; background: currentColor; }
+        .safe-exit-btn {
+            min-height: 34px;
+            padding: 8px 12px;
+            border: 1px solid #fecdca;
+            color: var(--danger);
+            background: rgba(255, 240, 238, .9);
+        }
+        .safe-exit-btn:hover { color: #fff; background: var(--danger); }
+
+        .notice {
+            display: none;
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            color: var(--danger);
+            background: var(--danger-bg);
+            border: 1px solid #fecdca;
+        }
+        .notice.show { display: block; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .stat-card, .panel {
+            background: rgba(255, 255, 255, .92);
+            border: 1px solid rgba(229, 231, 235, .9);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+        .stat-card { padding: 16px; min-height: 98px; }
+        .stat-label { color: var(--muted); font-size: 13px; }
+        .stat-value { margin-top: 12px; font-size: 26px; font-weight: 800; color: #111827; }
+        .stat-value.accent { color: var(--brand); }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 216px minmax(0, 1fr);
+            gap: 16px;
+        }
+        .sidebar { padding: 10px; align-self: start; position: sticky; top: 16px; }
+        .nav {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--muted);
+            background: transparent;
+            padding: 11px 12px;
+            justify-content: flex-start;
+        }
+        .nav:hover { color: var(--text); background: var(--surface-soft); }
+        .nav.active { color: var(--brand); background: #eef4ff; font-weight: 700; }
+        .nav-icon { width: 22px; text-align: center; }
+
+        .panel { padding: 20px; margin-bottom: 16px; }
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        .panel-title { margin: 0; font-size: 18px; }
+        .panel-desc { color: var(--muted); margin-top: 4px; }
+        .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .action-feedback {
+            display: none;
+            margin: -4px 0 14px;
+            padding: 11px 12px;
+            border-radius: 8px;
+            color: var(--muted);
+            background: #f8fafc;
+            border: 1px solid var(--line);
+        }
+        .action-feedback.show { display: block; }
+        .action-feedback.ok { color: var(--ok); background: var(--ok-bg); border-color: #b7ebca; }
+        .action-feedback.warn { color: var(--warn); background: var(--warn-bg); border-color: #fedf89; }
+        .action-feedback.bad { color: var(--danger); background: var(--danger-bg); border-color: #fecdca; }
+        .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+        .field label { display: block; color: var(--muted); margin-bottom: 6px; font-size: 13px; }
+        .run-config {
+            display: grid;
+            grid-template-columns: minmax(190px, .8fr) minmax(260px, 1.2fr) auto;
+            gap: 14px;
+            align-items: end;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: linear-gradient(180deg, #ffffff, #f8fafc);
+        }
+        .selected-account {
+            min-height: 42px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            padding: 9px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+        }
+        .selected-account strong { font-size: 15px; }
+        .run-hint { margin-top: 8px; color: var(--muted); font-size: 12px; }
+        .duration-chip {
+            display: inline-flex;
+            align-items: center;
+            min-height: 28px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            color: var(--brand);
+            background: #eef4ff;
+            border: 1px solid #bfdbfe;
+            font-weight: 700;
+        }
+        .visual-cell {
+            min-width: 360px;
+            display: grid;
+            gap: 8px;
+            align-items: start;
+        }
+        .visual-strip-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .visual-strip-viewport {
+            max-width: 242px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            overscroll-behavior-x: contain;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 2px;
+        }
+        .visual-strip-viewport::-webkit-scrollbar { height: 4px; }
+        .visual-strip-viewport::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+        .visual-strip {
+            display: flex;
+            gap: 7px;
+            width: max-content;
+            min-height: 42px;
+        }
+        .visual-image-wrap {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 auto;
+        }
+        .visual-thumb {
+            width: 42px;
+            height: 42px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--line);
+            background: #f8fafc;
+            cursor: pointer;
+            display: block;
+        }
+        .visual-placeholder {
+            width: 42px;
+            height: 42px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            color: var(--muted);
+            background: #f8fafc;
+            border: 1px dashed var(--line);
+            font-size: 12px;
+        }
+        .visual-image-remove {
+            position: absolute;
+            right: -5px;
+            top: -5px;
+            width: 18px;
+            height: 18px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #fecaca;
+            border-radius: 999px;
+            background: #fff;
+            color: var(--danger);
+            font-size: 12px;
+            line-height: 1;
+            padding: 0;
+            min-width: 0;
+            opacity: 0;
+            transform: scale(.9);
+            transition: opacity .14s ease, transform .14s ease;
+        }
+        .visual-image-wrap:hover .visual-image-remove {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .visual-count-chip {
+            flex: 0 0 auto;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 7px;
+            border-radius: 999px;
+            background: #f1f5f9;
+        }
+        .visual-main { min-width: 0; display: grid; gap: 7px; }
+        .visual-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .visual-actions button { padding: 7px 10px; }
+        .threshold-input {
+            width: 76px;
+            height: 34px;
+            padding: 0 8px;
+        }
+        .visual-status-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .visual-log-reason {
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .check-result {
+            min-width: 210px;
+            display: grid;
+            gap: 5px;
+        }
+        .check-main {
+            display: inline-flex;
+            width: fit-content;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            border: 1px solid var(--line);
+            background: #f8fafc;
+            color: var(--muted);
+        }
+        .check-result.ok .check-main { color: var(--ok); background: var(--ok-bg); border-color: #b7ebca; }
+        .check-result.warn .check-main { color: var(--warn); background: var(--warn-bg); border-color: #fedf89; }
+        .check-result.bad .check-main { color: var(--danger); background: var(--danger-bg); border-color: #fecdca; }
+        .check-detail { color: var(--text); font-weight: 600; line-height: 1.35; }
+        .check-meta { color: var(--muted); font-size: 12px; line-height: 1.35; }
+
+        .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; min-width: 720px; background: #fff; }
+        th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+        th { color: var(--muted); font-size: 12px; background: var(--surface-soft); font-weight: 700; }
+        tr:last-child td { border-bottom: 0; }
+        tr.selected td { background: #eff6ff; }
+
+        .console {
+            height: 405px;
+            overflow: auto;
+            padding: 14px;
+            border-radius: 8px;
+            background: #111827;
+            color: #e5e7eb;
+            font-family: Consolas, "Cascadia Mono", monospace;
+        }
+        .log-item { display: grid; grid-template-columns: 84px 92px minmax(0, 1fr) 80px; gap: 8px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+        .log-time { color: #93c5fd; }
+        .log-reason { color: #fcd34d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .log-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .empty { padding: 28px; text-align: center; color: var(--muted); }
+
+        .history-row, .fav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--line);
+        }
+        .history-row:last-child, .fav-row:last-child { border-bottom: 0; }
+        .muted { color: var(--muted); }
+        .fav-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .fav-main img { width: 58px; height: 58px; border-radius: 8px; object-fit: cover; background: #eef2f7; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .chart-bars { display: grid; gap: 10px; }
+        .bar-row { display: grid; grid-template-columns: 130px minmax(0, 1fr) 52px; gap: 10px; align-items: center; }
+        .bar-track { height: 10px; background: #eef2ff; border-radius: 99px; overflow: hidden; }
+        .bar-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #2563eb, #14b8a6);
+            border-radius: 99px;
+        }
+        #visualSetupProgressBar { transition: width .22s ease, background-color .18s ease; }
+        #visualSetupProgressBar.ok { background: #16a34a; }
+        #visualSetupProgressBar.warn { background: #d97706; }
+        #visualSetupProgressBar.bad { background: #dc2626; }
+        .visual-setup-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+        .visual-setup-progress {
+            height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: height .18s ease, opacity .18s ease, margin .18s ease;
+        }
+        .visual-setup-progress.show {
+            height: 12px;
+            opacity: 1;
+            margin-bottom: 8px;
+        }
+        .visual-cancel-btn {
+            pointer-events: none;
+            opacity: 0;
+            max-width: 0;
+            padding-left: 0;
+            padding-right: 0;
+            transform: translateX(6px);
+            overflow: hidden;
+            white-space: nowrap;
+            transition: opacity .18s ease, transform .18s ease, max-width .18s ease, padding .18s ease;
+        }
+        .visual-cancel-btn.show {
+            pointer-events: auto;
+            opacity: 1;
+            max-width: 120px;
+            padding-left: 14px;
+            padding-right: 14px;
+            transform: translateX(0);
+        }
+
+        .view { display: none; }
+        .view.active { display: block; }
+
+        @media (max-width: 980px) {
+            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { position: static; display: flex; overflow-x: auto; }
+            .nav { white-space: nowrap; }
+            .grid, .grid-2 { grid-template-columns: 1fr; }
+            .run-config { grid-template-columns: 1fr; }
+            .topbar { flex-direction: column; }
+            .status-strip { justify-content: flex-start; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <header class="topbar">
+        <div class="brandline">
+            <div class="mark">HP</div>
+            <div>
+                <h1>Xianyu Hunter Pro</h1>
+                <div class="sub">本地监控控制台</div>
+            </div>
+        </div>
+        <div class="top-actions">
+            <div class="status-strip">
+                <span id="appPill" class="pill bad"><span class="dot"></span><span>App 离线</span></span>
+                <span id="crawlerPill" class="pill bad"><span class="dot"></span><span>爬虫离线</span></span>
+                <button id="pairingPill" class="pill neutral pairing-pill" type="button" title="点击复制 App 配对码" aria-label="复制 App 配对码" disabled><span class="dot"></span><span>App 配对码 --</span></button>
+            </div>
+            <button class="safe-exit-btn" id="safeExitBtn">安全退出</button>
+        </div>
+    </header>
+
+    <div id="errorBox" class="notice"></div>
+
+    <section class="stats">
+        <div class="stat-card"><div class="stat-label">搜索次数</div><div class="stat-value" id="statSearches">0</div></div>
+        <div class="stat-card"><div class="stat-label">已扫描商品</div><div class="stat-value" id="statItems">0</div></div>
+        <div class="stat-card"><div class="stat-label">今日新增</div><div class="stat-value" id="statToday">0</div></div>
+        <div class="stat-card"><div class="stat-label">命中商品</div><div class="stat-value accent" id="statMatches">0</div></div>
+        <div class="stat-card"><div class="stat-label">平均价格</div><div class="stat-value" id="statAvg">¥0</div></div>
+        <div class="stat-card"><div class="stat-label">收藏数量</div><div class="stat-value" id="statFavs">0</div></div>
+    </section>
+
+    <main class="layout">
+        <aside class="panel sidebar">
+            <button class="nav active" data-view="logs"><span class="nav-icon">●</span>监控日志</button>
+            <button class="nav" data-view="rules"><span class="nav-icon">◎</span>监控规则</button>
+            <button class="nav" data-view="history"><span class="nav-icon">⌕</span>搜索历史</button>
+            <button class="nav" data-view="stats"><span class="nav-icon">▦</span>数据统计</button>
+            <button class="nav" data-view="favorites"><span class="nav-icon">☆</span>收藏商品</button>
+            <button class="nav" data-view="accounts"><span class="nav-icon">◇</span>账号管理</button>
+        </aside>
+
+        <section>
+            <div id="view-logs" class="view active">
+                <div class="panel">
+                    <div class="panel-head">
+                        <div><h2 class="panel-title">实时监控日志</h2><div class="panel-desc">命中、过滤和系统事件会实时显示在这里。</div></div>
+                        <div class="toolbar">
+                            <button class="secondary" id="refreshBtn">刷新</button>
+                            <button id="startMonitorProfileBtn">启动浏览器实例</button>
+                            <button class="danger" id="clearCacheBtn">清理缓存</button>
+                        </div>
+                    </div>
+                    <div id="monitorStartStatus" class="action-feedback"></div>
+                    <div class="console" id="logConsole"><div class="empty">等待日志推送...</div></div>
+                </div>
+            </div>
+
+            <div id="view-rules" class="view">
+                <div class="panel">
+                    <div class="panel-head">
+                        <div><h2 class="panel-title">轮询配置</h2><div class="panel-desc">控制浏览器脚本的扫描频率和大轮询休眠。</div></div>
+                        <button id="saveSettingsBtn">保存配置</button>
+                    </div>
+                    <div class="grid">
+                        <div class="field"><label>最小间隔（秒）</label><input id="pollMin" type="number" min="1"></div>
+                        <div class="field"><label>最大间隔（秒）</label><input id="pollMax" type="number" min="1"></div>
+                        <div class="field"><label>轮休时间（秒）</label><input id="restTime" type="number" min="0"></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div><h2 class="panel-title">规则配置</h2><div class="panel-desc">添加关键词、价格区间和排除词。</div></div>
+                        <button id="saveRuleBtn">保存规则</button>
+                    </div>
+                    <div class="grid">
+                        <div class="field"><label>关键词</label><input id="ruleKeyword" placeholder="例如 J4125"></div>
+                        <div class="field"><label>最低价</label><input id="ruleMin" type="number" min="0"></div>
+                        <div class="field"><label>最高价</label><input id="ruleMax" type="number" min="0"></div>
+                    </div>
+                    <div class="grid-2" style="margin-top:12px">
+                        <div class="field"><label>排除词</label><input id="ruleExclude" placeholder="多个词用逗号分隔"></div>
+                        <div class="field"><label>匹配方式</label><select id="ruleMode"><option value="strict">精准匹配</option><option value="loose">模糊匹配</option></select></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div><h2 class="panel-title">视觉模型</h2><div class="panel-desc">一键拉取国内镜像模型，并按本机 CPU 和内存自动写入推荐参数。</div></div>
+                        <div class="visual-setup-actions">
+                            <button id="autoSetupVisualModelBtn">一键配置模型</button>
+                            <button class="secondary" id="checkVisualModelBtn">模型配置检测</button>
+                            <button class="danger" id="uninstallVisualModelBtn">卸载相关配置</button>
+                            <button class="danger visual-cancel-btn" id="cancelVisualModelSetupBtn">取消配置</button>
+                        </div>
+                    </div>
+                    <div class="toolbar" style="margin-bottom:12px">
+                        <span id="visualModelStatus" class="pill neutral"><span class="dot"></span><span>未检测</span></span>
+                        <span id="visualModelProfile" class="muted">等待检测</span>
+                    </div>
+                    <div class="bar-track visual-setup-progress" id="visualSetupProgress"><div class="bar-fill" id="visualSetupProgressBar"></div></div>
+                    <div id="visualSetupStatus" class="muted" style="margin-top:8px">未开始配置</div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div><h2 class="panel-title">图片识别记录</h2><div class="panel-desc">只展示配置了图片的规则进入识别链路后的最近结果。</div></div>
+                        <button class="secondary" id="reloadVisualLogsBtn">刷新</button>
+                    </div>
+                    <div id="visualEffectSummary" class="visual-status-summary" style="margin-bottom:12px"></div>
+                    <div class="table-wrap"><table><thead><tr><th>时间</th><th>规则</th><th>结果</th><th>分数</th><th>耗时</th><th>商品</th></tr></thead><tbody id="visualLogsBody"></tbody></table></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head"><h2 class="panel-title">已部署规则</h2><button class="secondary" id="reloadRulesBtn">刷新</button></div>
+                    <div class="table-wrap"><table><thead><tr><th>关键词</th><th>匹配方式</th><th>价格区间</th><th>图片识别</th><th>操作</th></tr></thead><tbody id="rulesBody"></tbody></table></div>
+                    <input id="ruleVisualFileInput" type="file" accept="image/*" multiple style="display:none">
+                </div>
+            </div>
+
+            <div id="view-history" class="view">
+                <div class="panel">
+                    <div class="panel-head">
+                        <div><h2 class="panel-title">搜索历史</h2><div class="panel-desc">查看扫描关键词和热门搜索。</div></div>
+                        <div class="toolbar"><button class="secondary" id="reloadHistoryBtn">刷新</button><button class="danger" id="clearHistoryBtn">清空历史</button></div>
+                    </div>
+                    <div class="toolbar" id="popularKeywords" style="margin-bottom:12px"></div>
+                    <div id="historyList"></div>
+                </div>
+            </div>
+
+            <div id="view-stats" class="view">
+                <div class="panel">
+                    <div class="panel-head"><div><h2 class="panel-title">数据统计</h2><div class="panel-desc">按关键词统计抓取和命中表现。</div></div><button class="secondary" id="reloadStatsBtn">刷新</button></div>
+                    <div class="chart-bars" id="statsBars"></div>
+                </div>
+                <div class="panel">
+                    <div class="table-wrap"><table><thead><tr><th>关键词</th><th>抓取数</th><th>命中数</th><th>均价</th><th>最低价</th><th>最高价</th><th>最后抓取</th></tr></thead><tbody id="keywordStatsBody"></tbody></table></div>
+                </div>
+            </div>
+
+            <div id="view-favorites" class="view">
+                <div class="panel">
+                    <div class="panel-head">
+                        <div><h2 class="panel-title">收藏商品</h2><div class="panel-desc">管理命中后手动收藏的商品。</div></div>
+                        <button class="secondary" id="reloadFavoritesBtn">刷新</button>
+                    </div>
+                    <div class="toolbar" style="margin-bottom:12px"><input id="favFilter" placeholder="搜索收藏商品"><select id="favSort"><option value="time">按时间排序</option><option value="price_asc">价格升序</option><option value="price_desc">价格降序</option></select></div>
+                    <div id="favoritesList"></div>
+                </div>
+            </div>
+
+            <div id="view-accounts" class="view">
+                <div class="panel">
+                    <div class="panel-head">
+                        <div><h2 class="panel-title">账号管理</h2><div class="panel-desc">Cookie 账号可以在这里维护；Profile 账号请使用账号配置中心。</div></div>
+                        <div class="toolbar"><button class="secondary" id="reloadAccountsBtn">刷新</button><button id="unfreezeAccountBtn" disabled>解冻选中</button><button class="danger" id="deleteAccountBtn" disabled>删除选中</button></div>
+                    </div>
+                    <div class="grid" style="margin-bottom:12px">
+                        <div class="field"><label>Cookie</label><input id="cookieText" placeholder="完整 cookie 字符串"></div>
+                        <div class="field"><label>手机尾号</label><input id="cookieTail" placeholder="选填"></div>
+                        <div class="field"><label>备注</label><input id="cookieNote" placeholder="选填"></div>
+                    </div>
+                    <div class="toolbar"><button id="addCookieBtn">添加 Cookie 账号</button></div>
+                    <div class="field" style="margin-top:16px"><label>批量导入</label><textarea id="batchData" placeholder="每行一个 cookie，或 JSON 数组"></textarea></div>
+                    <div class="toolbar" style="margin-top:10px"><button id="batchImportBtn">批量导入</button></div>
+                    <div class="run-config" style="margin-top:16px">
+                        <div>
+                            <div class="field"><label>当前选中账号</label></div>
+                            <div class="selected-account" id="selectedAccountPanel">
+                                <strong>未选择账号</strong>
+                                <span class="muted">从下方账号列表中选择一行</span>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>单个账号运行时间（分钟）</label>
+                            <input id="accountRunMinutes" type="number" min="0" step="1" placeholder="0 表示不限制" disabled>
+                            <div class="run-hint">到期后关闭当前 Profile，并自动切换下一个 READY Profile。</div>
+                        </div>
+                        <button id="saveAccountRunDurationBtn" disabled>保存运行时间</button>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="table-wrap"><table><thead><tr><th>编号</th><th>手机尾号</th><th>备注</th><th>状态</th><th>运行时间</th><th>Profile</th><th>最后使用</th><th>最近检查</th></tr></thead><tbody id="accountsBody"></tbody></table></div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const ADMIN_TOKEN = '__HUNTER_AUTH_TOKEN__';
+const state = {
+    rules: [], stats: {}, history: [], popular: [], keywordStats: [],
+    favorites: [], accounts: [], selectedAccountId: null, logs: [], visualLogs: [],
+    adminWs: null, pingTimer: null, reconnectTimer: null,
+    visualSetupTimer: null, visualSetupJobId: '', visualSetupActive: false,
+    visualSetupLastJob: null, visualSetupPollGeneration: 0, visualSetupPollFailures: 0,
+    visualModelData: {}, pendingVisualKeyword: '',
+    mainTimer: null, pairingTimer: null, pairingCode: '', pairingExpiresAt: 0,
+    pairingCopiedUntil: 0, exiting: false,
+};
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char]));
+}
+
+function money(value) {
+    const n = Number(value || 0);
+    return Number.isFinite(n) ? `¥${n.toFixed(2).replace(/\.00$/, '')}` : '¥0';
+}
+
+function getSelectedAccount() {
+    return state.accounts.find((item) => Number(item.id) === Number(state.selectedAccountId)) || null;
+}
+
+function formatRunDuration(seconds) {
+    const n = Number(seconds || 0);
+    if (!Number.isFinite(n) || n <= 0) return '不限制';
+    if (n % 3600 === 0) return `${n / 3600} 小时`;
+    if (n % 60 === 0) return `${n / 60} 分钟`;
+    return `${n} 秒`;
+}
+
+function durationSecondsToMinutes(seconds) {
+    const n = Number(seconds || 0);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.ceil(n / 60);
+}
+
+function parseCheckResult(raw) {
+    const result = String(raw || '').trim();
+    if (!result) {
+        return { tone: 'neutral', title: '暂无脚本回传', detail: '浏览器扩展还没有上报运行状态。', meta: '' };
+    }
+    const parts = result.split('|');
+    const kind = parts[0] || '';
+    const state = parts[1] || '';
+    const pageTitle = parts[2] || '';
+    const version = parts[3] || '';
+    const stateText = {
+        normal: '页面正常，账号可参与监控轮换',
+        waiting_login: '等待登录窗口回传',
+        normal_or_logged_in: '检测到正常闲鱼页面',
+        unknown_login_state: '正在确认登录态',
+        loading: '页面加载中',
+        quick_login_clicked: '已自动点击快速进入',
+        quick_login_available: '检测到快速进入入口',
+        qr_login_required: '等待扫码登录',
+        login_modal_detected: '检测到登录弹窗',
+        login_required: '需要登录',
+        risk_or_captcha: '检测到验证码或风控',
+        blocked: '页面被拦截',
+        abnormal_login_redirect: '异常登录跳转',
+        untrusted_ready_url: '回传地址不是可信闲鱼页面',
+        profile_dir_scan: '从 profiles 目录自动恢复',
+        manual_unfreeze: '已手动解冻，等待下次心跳确认',
+    };
+    const meta = [
+        pageTitle ? `页面：${pageTitle}` : '',
+        version ? `脚本版本：${version}` : '',
+    ].filter(Boolean).join(' · ');
+    if (kind === 'READY') return { tone: 'ok', title: '脚本已接管', detail: stateText[state] || '账号已就绪', meta };
+    if (kind === 'WAITING_LOGIN') return { tone: 'warn', title: '等待登录确认', detail: stateText[state] || '账号仍在登录流程中', meta };
+    if (kind === 'PENDING') return { tone: 'warn', title: '待验证 Profile', detail: stateText[state] || '账号已创建，等待浏览器回传', meta };
+    if (kind === 'RESTORED') return { tone: 'warn', title: '已恢复 Profile', detail: stateText[state] || '从本地 Profile 目录恢复，等待重新确认登录态', meta };
+    if (kind === 'RISK') return { tone: 'bad', title: '风控或验证码', detail: stateText[state] || '脚本检测到异常状态', meta };
+    if (kind === 'ERROR') return { tone: 'bad', title: '回传异常', detail: stateText[state] || '脚本回传了异常状态', meta };
+    return { tone: 'neutral', title: '未知回传', detail: result, meta };
+}
+
+function renderCheckResult(raw, checkTime = '') {
+    const parsed = parseCheckResult(raw);
+    const meta = [parsed.meta, checkTime ? `时间：${checkTime}` : '']
+        .filter(Boolean)
+        .map(escapeHtml)
+        .join('<br>');
+    return `
+        <div class="check-result ${parsed.tone}">
+            <div class="check-main"><span class="dot"></span>${escapeHtml(parsed.title)}</div>
+            <div class="check-detail">${escapeHtml(parsed.detail)}</div>
+            ${meta ? `<div class="check-meta">${meta}</div>` : ''}
+        </div>
+    `;
+}
+
+function showError(message = '') {
+    if (state.exiting) return;
+    const box = $('errorBox');
+    box.textContent = message;
+    box.classList.toggle('show', Boolean(message));
+}
+
+function setActionFeedback(id, message = '', tone = '') {
+    const el = $(id);
+    el.textContent = message;
+    el.className = `action-feedback ${message ? 'show' : ''} ${tone}`;
+}
+
+function setVisualSetupStatus(message = '', tone = '') {
+    const el = $('visualSetupStatus');
+    if (!el) return;
+    el.textContent = message || '未开始配置';
+    el.className = tone ? `action-feedback show ${tone}` : 'muted';
+}
+
+async function request(url, options = {}) {
+    const controller = new AbortController();
+    const { timeoutMs = 9000, ...fetchOptions } = options;
+    const headers = new Headers(fetchOptions.headers || {});
+    headers.set('Authorization', `Bearer ${ADMIN_TOKEN}`);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const resp = await fetch(url, { ...fetchOptions, headers, signal: controller.signal });
+        const text = await resp.text();
+        let payload = {};
+        if (text) {
+            try {
+                payload = JSON.parse(text);
+            } catch (error) {
+                if (resp.ok) throw new Error('服务端返回了无法解析的数据');
+            }
+        }
+        if (!resp.ok) {
+            const detail = payload.detail || payload.message || payload.error || '';
+            const detailText = typeof detail === 'string' ? detail : JSON.stringify(detail);
+            throw new Error(detailText ? `HTTP ${resp.status}: ${detailText}` : `HTTP ${resp.status}`);
+        }
+        return payload;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function safeRequest(url, options = {}, message = '请求失败') {
+    try {
+        if (!state.exiting) showError('');
+        return await request(url, options);
+    } catch (error) {
+        console.error('[request-error]', error);
+        if (!state.exiting) showError(`${message}: ${error.message}`);
+        throw error;
+    }
+}
+
+function setPill(id, ok, label, warn = false) {
+    const el = $(id);
+    el.className = `pill ${ok ? 'ok' : warn ? 'warn' : 'bad'}`;
+    el.innerHTML = `<span class="dot"></span><span>${escapeHtml(label)}</span>`;
+}
+
+function setNeutralPill(id, label) {
+    const el = $(id);
+    el.className = 'pill neutral';
+    el.innerHTML = `<span class="dot"></span><span>${escapeHtml(label)}</span>`;
+}
+
+function formatPairingRemaining(seconds) {
+    const safeSeconds = Math.max(0, Math.floor(Number(seconds) || 0));
+    const minutes = String(Math.floor(safeSeconds / 60)).padStart(2, '0');
+    const remainder = String(safeSeconds % 60).padStart(2, '0');
+    return `${minutes}:${remainder}`;
+}
+
+function renderPairingPill() {
+    const el = $('pairingPill');
+    const code = String(state.pairingCode || '').trim();
+    const remaining = Math.max(0, Math.ceil((state.pairingExpiresAt - Date.now()) / 1000));
+    const copied = Date.now() < state.pairingCopiedUntil;
+    const available = /^\d{6}$/.test(code) && remaining > 0;
+    el.disabled = !available;
+    el.className = `pill pairing-pill ${available ? 'ok' : 'neutral'}${copied ? ' copied' : ''}`;
+    el.title = available ? '点击复制 App 配对码' : '正在获取新的 App 配对码';
+    el.setAttribute('aria-label', available ? `复制 App 配对码 ${code}` : 'App 配对码正在更新');
+    el.innerHTML = available
+        ? `<span class="dot"></span><span>App 配对码</span><strong class="pairing-code">${escapeHtml(code)}</strong><span class="pairing-expiry">${copied ? '已复制' : `${formatPairingRemaining(remaining)} 后更新`}</span>`
+        : '<span class="dot"></span><span>App 配对码更新中</span>';
+}
+
+function applyPairingSnapshot(snapshot = {}) {
+    state.pairingCode = String(snapshot.code || '').trim();
+    const expiresIn = Math.max(0, Number(snapshot.expires_in || 0));
+    state.pairingExpiresAt = Date.now() + (expiresIn * 1000);
+    renderPairingPill();
+}
+
+async function copyPairingCode() {
+    const code = String(state.pairingCode || '').trim();
+    const remaining = Math.ceil((state.pairingExpiresAt - Date.now()) / 1000);
+    if (!/^\d{6}$/.test(code) || remaining <= 0) return;
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(code);
+        } else {
+            const input = document.createElement('input');
+            input.value = code;
+            input.setAttribute('readonly', '');
+            input.style.position = 'fixed';
+            input.style.opacity = '0';
+            document.body.appendChild(input);
+            input.select();
+            const copied = document.execCommand('copy');
+            input.remove();
+            if (!copied) throw new Error('浏览器拒绝复制');
+        }
+        state.pairingCopiedUntil = Date.now() + 1500;
+        renderPairingPill();
+    } catch (error) {
+        showError(`复制 App 配对码失败: ${error.message}`);
+    }
+}
+
+function formatBytes(value) {
+    const bytes = Number(value || 0);
+    if (!Number.isFinite(bytes) || bytes <= 0) return '';
+    if (bytes >= 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024 / 1024).toFixed(1)}GB`;
+    if (bytes >= 1024 * 1024) return `${Math.round(bytes / 1024 / 1024)}MB`;
+    return `${Math.round(bytes / 1024)}KB`;
+}
+
+function setElementVisible(id, visible) {
+    const el = $(id);
+    if (el) el.style.display = visible ? '' : 'none';
+}
+
+function shouldForceVisualSetup(data = {}) {
+    const target = data.target_model || {};
+    const configured = Boolean(data.configured || data.active);
+    return Boolean(target.exists && !target.valid) || Boolean(configured && !data.ready);
+}
+
+function updateVisualModelActions(data = {}, setupActive = false) {
+    const activeModel = data.active || null;
+    const target = data.target_model || {};
+    const validation = data.validation || null;
+    const missing = Array.isArray(data.missing_dependencies) ? data.missing_dependencies : [];
+    const configured = Boolean(data.configured || activeModel);
+    const detectedLocal = Boolean(data.detected_local_model || target.valid);
+    const ready = Boolean(data.ready);
+    const failed = Boolean(
+        (configured && validation && validation.ready === false)
+        || (target.exists && !target.valid)
+        || (configured && !ready && data.reason !== 'not_validated')
+    );
+    const setupBtn = $('autoSetupVisualModelBtn');
+    if (setupActive) {
+        setElementVisible('autoSetupVisualModelBtn', false);
+        setElementVisible('checkVisualModelBtn', false);
+        setElementVisible('uninstallVisualModelBtn', false);
+        return;
+    }
+    if (ready) {
+        if (setupBtn) setupBtn.textContent = '重新配置模型';
+        setElementVisible('autoSetupVisualModelBtn', false);
+        setElementVisible('checkVisualModelBtn', true);
+        setElementVisible('uninstallVisualModelBtn', true);
+        return;
+    }
+    if (configured) {
+        if (setupBtn) setupBtn.textContent = '重新配置模型';
+        setElementVisible('autoSetupVisualModelBtn', failed && !missing.length);
+        setElementVisible('checkVisualModelBtn', true);
+        setElementVisible('uninstallVisualModelBtn', true);
+        return;
+    }
+    if (detectedLocal) {
+        if (setupBtn) setupBtn.textContent = '启用本地模型';
+        setElementVisible('autoSetupVisualModelBtn', !missing.length);
+        setElementVisible('checkVisualModelBtn', true);
+        setElementVisible('uninstallVisualModelBtn', false);
+        return;
+    }
+    if (setupBtn) setupBtn.textContent = '一键配置模型';
+    setElementVisible('autoSetupVisualModelBtn', !missing.length);
+    setElementVisible('checkVisualModelBtn', true);
+    setElementVisible('uninstallVisualModelBtn', false);
+}
+
+function renderVisualModelStatus(data = {}) {
+    state.visualModelData = data;
+    updateVisualModelActions(data, state.visualSetupActive);
+    if (state.visualSetupActive) {
+        const job = state.visualSetupLastJob || {};
+        setPill('visualModelStatus', false, '模型配置中', true);
+        $('visualModelProfile').textContent = job.message || '正在准备视觉模型运行环境';
+        return;
+    }
+    const active = data.active || null;
+    const reason = data.reason || '';
+    const validation = data.validation || null;
+    const missing = Array.isArray(data.missing_dependencies) ? data.missing_dependencies : [];
+    const configured = Boolean(data.configured || active);
+    const target = data.target_model || {};
+    const detectedLocal = Boolean(data.detected_local_model || target.valid);
+    const storage = data.storage || {};
+    const circuit = data.circuit || {};
+    if (circuit.open) {
+        setPill('visualModelStatus', false, '推理临时降级', true);
+    } else if (data.ready) {
+        setPill('visualModelStatus', true, '模型可用');
+    } else if (missing.length) {
+        setPill('visualModelStatus', false, '缺少推理依赖', true);
+    } else if (configured && reason === 'not_validated') {
+        setPill('visualModelStatus', false, '模型待验证', true);
+    } else if (configured && validation && validation.ready === false) {
+        setPill('visualModelStatus', false, '模型验证失败', true);
+    } else if (configured) {
+        setPill('visualModelStatus', false, '模型未就绪', true);
+    } else if (detectedLocal) {
+        setPill('visualModelStatus', false, '发现本地模型', true);
+    } else if (target.exists) {
+        setPill('visualModelStatus', false, '模型文件异常', true);
+    } else {
+        setNeutralPill('visualModelStatus', '未配置模型');
+    }
+
+    if (missing.length) {
+        $('visualModelProfile').textContent = `缺少依赖 ${missing.join(', ')}，请使用新发布包或重新安装 requirements.txt`;
+        return;
+    }
+    if (circuit.open) {
+        $('visualModelProfile').textContent = `连续推理超时，${Number(circuit.remaining_seconds || 0)} 秒后自动恢复`;
+        return;
+    }
+    if (!configured) {
+        if (detectedLocal) {
+            $('visualModelProfile').textContent = `已发现本地模型文件 ${formatBytes(target.size_bytes)}，点击“模型配置检测”或“启用本地模型”写入配置`;
+            return;
+        }
+        if (target.exists) {
+            $('visualModelProfile').textContent = `模型文件过小或不完整：${formatBytes(target.size_bytes)}，需要重新配置`;
+            return;
+        }
+        $('visualModelProfile').textContent = '未写入模型配置，也未发现本地模型文件';
+        return;
+    }
+    if (reason === 'not_validated') {
+        $('visualModelProfile').textContent = '模型文件已配置，正在后台验证；验证通过后才会显示为生效';
+        return;
+    }
+    if (validation && validation.ready === false) {
+        $('visualModelProfile').textContent = `上次验证失败：${validation.reason || data.reason || '未知错误'}`;
+        return;
+    }
+    const threshold = Number(active.threshold || 0.79);
+    $('visualModelProfile').textContent = [
+        active.model_key || 'visual_model',
+        `${active.device || 'cpu'}`,
+        `${active.max_threads || 1} 线程`,
+        `阈值 ${Number.isFinite(threshold) ? threshold.toFixed(2) : '0.79'}`,
+        storage.image_embedding_cache_rows != null ? `缓存 ${storage.image_embedding_cache_rows} 条` : '',
+    ].filter(Boolean).join(' · ');
+}
+
+function renderVisualSetupJob(job = {}) {
+    const status = job.status || 'idle';
+    const percent = Math.max(0, Math.min(100, Number(job.percent || 0)));
+    const bar = $('visualSetupProgressBar');
+    const progress = $('visualSetupProgress');
+    const btn = $('autoSetupVisualModelBtn');
+    const cancelBtn = $('cancelVisualModelSetupBtn');
+    const active = status === 'queued' || status === 'running' || status === 'cancelling';
+    const terminal = status === 'done' || status === 'error' || status === 'cancelled';
+    const showCancel = active && percent > 0 && Boolean(job.job_id || state.visualSetupJobId);
+    state.visualSetupLastJob = job;
+    state.visualSetupActive = active;
+    state.visualSetupJobId = job.job_id || state.visualSetupJobId || '';
+    if (bar) {
+        bar.style.width = `${percent}%`;
+        bar.className = status === 'error' ? 'bar-fill bad'
+            : status === 'cancelled' ? 'bar-fill warn'
+            : status === 'done' ? 'bar-fill ok'
+            : 'bar-fill';
+    }
+    if (progress) progress.classList.toggle('show', active || (terminal && percent > 0));
+    if (btn) btn.disabled = active;
+    updateVisualModelActions(state.visualModelData, active);
+    if (cancelBtn) {
+        cancelBtn.classList.toggle('show', showCancel);
+        cancelBtn.setAttribute('aria-hidden', showCancel ? 'false' : 'true');
+        cancelBtn.disabled = status === 'cancelling';
+        cancelBtn.textContent = status === 'cancelling' ? '取消中...' : '取消配置';
+    }
+
+    const downloaded = formatBytes(job.downloaded_bytes);
+    const total = formatBytes(job.total_bytes);
+    const progressText = downloaded && total && downloaded !== total ? `${downloaded}/${total}` : downloaded;
+    const profile = job.selected_profile || {};
+    const profileText = profile.profile ? `方案 ${profile.profile}，${profile.max_threads || 1} 线程` : '';
+    const cleanupCount = job.cleanup && Array.isArray(job.cleanup.deleted_paths) ? job.cleanup.deleted_paths.length : 0;
+    const cleanupText = status === 'cancelled' ? `已清理 ${cleanupCount} 项` : '';
+    const pieces = [job.message || '', job.error || '', job.warning || '', progressText, profileText, cleanupText]
+        .filter(Boolean)
+        .filter((item, index, all) => all.indexOf(item) === index);
+    const tone = status === 'error' ? 'bad'
+        : status === 'cancelled' ? 'warn'
+        : status === 'done' ? (job.ready === false || job.warning ? 'warn' : 'ok')
+        : '';
+    setVisualSetupStatus(pieces.join(' · ') || '尚未开始', tone);
+    if (active) {
+        setPill('visualModelStatus', false, '模型配置中', true);
+        $('visualModelProfile').textContent = job.message || '正在准备视觉模型运行环境';
+    }
+}
+
+function formatVisualHealthcheckMessage(health = {}) {
+    const target = health.target_model || {};
+    const missing = Array.isArray(health.missing_dependencies) ? health.missing_dependencies : [];
+    const validation = health.validation || null;
+    if (health.ready) {
+        const dimension = Number(health.embedding_dimension || (validation && validation.embedding_dimension) || 0);
+        return {
+            tone: 'ok',
+            message: `模型检测完成：可用${dimension ? `，向量维度 ${dimension}` : ''}`,
+        };
+    }
+    if (missing.length) {
+        return { tone: 'bad', message: `模型检测失败：缺少推理依赖 ${missing.join(', ')}` };
+    }
+    if (validation && validation.ready === false) {
+        return { tone: 'bad', message: `模型检测失败：${validation.reason || health.reason || '未知错误'}` };
+    }
+    if (health.reason === 'not_validated') {
+        return { tone: 'warn', message: '模型文件已配置，正在等待后台验证结果' };
+    }
+    if (target.valid) {
+        return { tone: 'warn', message: `已识别本地模型文件 ${formatBytes(target.size_bytes)}，但尚未生效：${health.reason || '等待配置写入'}` };
+    }
+    if (target.exists) {
+        return { tone: 'bad', message: `模型文件异常：${formatBytes(target.size_bytes)}，小于有效模型大小` };
+    }
+    return { tone: 'bad', message: `模型检测失败：${health.reason || '未发现模型文件'}` };
+}
+
+async function loadVisualModelStatus() {
+    if (state.exiting) return;
+    const res = await request('/api/visual_models');
+    renderVisualModelStatus(res.data || {});
+}
+
+function scheduleVisualSetupPoll(jobId = '') {
+    if (state.visualSetupTimer) clearTimeout(state.visualSetupTimer);
+    const generation = ++state.visualSetupPollGeneration;
+    state.visualSetupPollFailures = 0;
+    const tick = async () => {
+        if (state.exiting || generation !== state.visualSetupPollGeneration) return;
+        try {
+            const suffix = jobId ? `?job_id=${encodeURIComponent(jobId)}` : '';
+            const res = await request(`/api/visual_models/auto_setup/status${suffix}`);
+            if (generation !== state.visualSetupPollGeneration) return;
+            state.visualSetupPollFailures = 0;
+            const job = res.data || {};
+            renderVisualSetupJob(job);
+            if (job.status === 'queued' || job.status === 'running' || job.status === 'cancelling') {
+                state.visualSetupTimer = setTimeout(tick, 900);
+                return;
+            }
+            state.visualSetupTimer = null;
+            await loadVisualModelStatus();
+            if (generation !== state.visualSetupPollGeneration) return;
+            if (job.status === 'error') showError(`视觉模型配置失败: ${job.error || 'unknown error'}`);
+        } catch (error) {
+            if (generation !== state.visualSetupPollGeneration) return;
+            console.error('[visual-setup-poll-error]', error);
+            state.visualSetupPollFailures += 1;
+            if (state.visualSetupActive && state.visualSetupPollFailures <= 3) {
+                setVisualSetupStatus(`进度连接中断，正在重试（${state.visualSetupPollFailures}/3）`, 'warn');
+                state.visualSetupTimer = setTimeout(tick, 1200);
+                return;
+            }
+            state.visualSetupTimer = null;
+            if (state.visualSetupActive) {
+                const previous = state.visualSetupLastJob || {};
+                renderVisualSetupJob({
+                    ...previous,
+                    status: 'error',
+                    percent: Math.max(1, Number(previous.percent || 1)),
+                    message: '无法继续读取模型配置进度',
+                    error: error.message,
+                });
+                showError(`读取视觉模型配置进度失败: ${error.message}`);
+            } else {
+                updateVisualModelActions(state.visualModelData, false);
+            }
+        }
+    };
+    tick();
+}
+
+function stopClientActivityForExit() {
+    state.exiting = true;
+    if (state.mainTimer) clearInterval(state.mainTimer);
+    state.mainTimer = null;
+    if (state.pairingTimer) clearInterval(state.pairingTimer);
+    state.pairingTimer = null;
+    if (state.visualSetupTimer) clearTimeout(state.visualSetupTimer);
+    state.visualSetupTimer = null;
+    if (state.pingTimer) clearInterval(state.pingTimer);
+    state.pingTimer = null;
+    if (state.reconnectTimer) clearTimeout(state.reconnectTimer);
+    state.reconnectTimer = null;
+    if (state.adminWs) {
+        try {
+            state.adminWs.onclose = null;
+            state.adminWs.onerror = null;
+            state.adminWs.close();
+        } catch (error) {}
+    }
+    state.adminWs = null;
+}
+
+function renderExitScreen(message) {
+    document.body.innerHTML = `
+        <div class="app" style="max-width:680px;padding-top:96px">
+            <div class="panel" style="text-align:center">
+                <h1 style="font-size:22px;margin-bottom:10px">安全退出中</h1>
+                <div class="muted">${escapeHtml(message || '正在关闭项目后台、启动窗口和项目托管监控浏览器。')}</div>
+                <div class="muted" style="margin-top:10px">如果当前浏览器页没有自动关闭，可以手动关闭此页。</div>
+            </div>
+        </div>`;
+}
+
+async function safeExitSystem() {
+    const btn = $('safeExitBtn');
+    if (!confirm('确定安全退出？将关闭本项目后台、启动窗口和项目托管监控浏览器。')) return;
+    btn.disabled = true;
+    btn.textContent = '退出中...';
+    stopClientActivityForExit();
+    try {
+        await safeRequest('/api/system/safe_exit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ auth_token: ADMIN_TOKEN }),
+            timeoutMs: 60000,
+        }, '安全退出失败');
+        renderExitScreen('已发送安全退出指令，后台和项目托管监控浏览器正在关闭。');
+        setTimeout(() => {
+            try { window.open('', '_self'); } catch (error) {}
+            try { window.close(); } catch (error) {}
+        }, 350);
+    } catch (error) {
+        state.exiting = false;
+        btn.disabled = false;
+        btn.textContent = '安全退出';
+        showError(`安全退出失败: ${error.message}`);
+        connectAdminWs();
+        state.mainTimer = state.mainTimer || setInterval(() => {
+            if (!state.exiting) Promise.allSettled([loadBaseData(), loadStatus()]);
+        }, 10000);
+    }
+}
+
+async function startVisualAutoSetup() {
+    if (state.visualSetupTimer) clearTimeout(state.visualSetupTimer);
+    state.visualSetupTimer = null;
+    state.visualSetupPollGeneration += 1;
+    state.visualSetupJobId = '';
+    const force = shouldForceVisualSetup(state.visualModelData);
+    renderVisualSetupJob({ status: 'queued', percent: 1, message: '正在提交模型配置任务' });
+    try {
+        const res = await safeRequest('/api/visual_models/auto_setup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ auth_token: ADMIN_TOKEN, force }),
+        }, '启动视觉模型配置失败');
+        const job = res.data || {};
+        state.visualSetupJobId = job.job_id || '';
+        renderVisualSetupJob(job);
+        scheduleVisualSetupPoll(state.visualSetupJobId);
+    } catch (error) {
+        renderVisualSetupJob({
+            status: 'error',
+            percent: 1,
+            message: '启动模型配置失败',
+            error: error.message,
+        });
+    }
+}
+
+async function cancelVisualAutoSetup() {
+    const cancelBtn = $('cancelVisualModelSetupBtn');
+    if (cancelBtn) cancelBtn.disabled = true;
+    renderVisualSetupJob({
+        status: 'cancelling',
+        percent: Math.max(1, Number($('visualSetupProgressBar').style.width.replace('%', '')) || 1),
+        message: '正在取消模型配置并清理已下载文件',
+    });
+    try {
+        const res = await safeRequest('/api/visual_models/auto_setup/cancel', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ auth_token: ADMIN_TOKEN, job_id: state.visualSetupJobId || '' }),
+        }, '取消视觉模型配置失败');
+        const job = res.data || {};
+        state.visualSetupJobId = job.job_id || state.visualSetupJobId || '';
+        renderVisualSetupJob(job);
+        scheduleVisualSetupPoll(state.visualSetupJobId);
+    } catch (error) {
+        if (cancelBtn) cancelBtn.disabled = false;
+        setVisualSetupStatus(`取消请求失败，正在重新读取任务状态：${error.message}`, 'warn');
+        scheduleVisualSetupPoll(state.visualSetupJobId);
+    }
+}
+
+async function checkVisualModelConfig() {
+    if (state.visualSetupActive) {
+        setVisualSetupStatus('模型正在配置，请等待当前任务完成', 'warn');
+        return;
+    }
+    const btn = $('checkVisualModelBtn');
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = '检测中...';
+    }
+    setVisualSetupStatus('正在执行模型配置检测...', 'warn');
+    try {
+        const res = await safeRequest('/api/visual_models/healthcheck', { method: 'POST', timeoutMs: 60000 }, '模型配置检测失败');
+        const feedback = formatVisualHealthcheckMessage(res.data || {});
+        setVisualSetupStatus(feedback.message, feedback.tone);
+        await loadVisualModelStatus();
+        await loadBaseData();
+    } catch (error) {
+        setVisualSetupStatus(`模型配置检测失败：${error.message}`, 'bad');
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = '模型配置检测';
+        }
+    }
+}
+
+async function uninstallVisualModelConfig() {
+    if (state.visualSetupActive) {
+        setVisualSetupStatus('模型正在配置，请先取消或等待当前任务完成', 'warn');
+        return;
+    }
+    if (!confirm('确定卸载模型相关配置？只会删除模型文件、模型配置和推理缓存，不会删除规则图片。')) return;
+    const btn = $('uninstallVisualModelBtn');
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = '卸载中...';
+    }
+    try {
+        await safeRequest('/api/visual_models/uninstall', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ auth_token: ADMIN_TOKEN }),
+            timeoutMs: 60000,
+        }, '卸载模型配置失败');
+        setVisualSetupStatus('模型相关配置已卸载', 'ok');
+        await loadVisualModelStatus();
+        await loadBaseData();
+    } catch (error) {
+        setVisualSetupStatus(`卸载模型配置失败：${error.message}`, 'bad');
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = '卸载相关配置';
+        }
+    }
+}
+
+function getRuleVisualThreshold(keyword) {
+    const inputs = Array.from(document.querySelectorAll('[data-visual-threshold]'));
+    const input = inputs.find((item) => item.dataset.visualThreshold === keyword);
+    const value = Number(input?.value || 0.79);
+    return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0.79;
+}
+
+async function uploadRuleVisualImages(keyword, files) {
+    const uploads = Array.from(files || []);
+    if (!keyword || !uploads.length) return;
+    const form = new FormData();
+    for (const file of uploads) {
+        if (file.type && !file.type.startsWith('image/')) {
+            alert('请选择图片文件');
+            return;
+        }
+        form.append('images', file);
+    }
+    form.append('enabled', 'true');
+    form.append('threshold', String(getRuleVisualThreshold(keyword)));
+    form.append('auth_token', ADMIN_TOKEN);
+    const res = await safeRequest(`/api/rules/${encodeURIComponent(keyword)}/visual_images/upload`, {
+        method: 'POST',
+        body: form,
+        timeoutMs: 90000,
+    }, '上传规则图片失败');
+    const errors = Array.isArray(res.errors) ? res.errors : [];
+    if (errors.length) {
+        showError(`部分图片未上传：${errors.map((item) => item.error).join('；')}`);
+    }
+    state.pendingVisualKeyword = '';
+    $('ruleVisualFileInput').value = '';
+    await loadBaseData();
+}
+
+async function removeRuleVisualImages(keyword) {
+    await safeRequest(`/api/rules/${encodeURIComponent(keyword)}/visual_images`, {
+        method: 'DELETE',
+        timeoutMs: 20000,
+    }, '删除规则图片失败');
+    await loadBaseData();
+}
+
+async function removeRuleVisualImage(keyword, imageId) {
+    await safeRequest(`/api/rules/${encodeURIComponent(keyword)}/visual_images/${encodeURIComponent(imageId)}`, {
+        method: 'DELETE',
+        timeoutMs: 20000,
+    }, '删除单张规则图片失败');
+    await loadBaseData();
+}
+
+function previewRuleVisualImages(keyword, index = 0) {
+    const rule = state.rules.find((item) => item.keyword === keyword);
+    const images = Array.isArray(rule?.visual?.images)
+        ? rule.visual.images.map((item) => item.image_url).filter(Boolean)
+        : [];
+    if (!images.length && rule?.visual?.image_url) images.push(rule.visual.image_url);
+    const target = images[Math.max(0, Math.min(images.length - 1, Number(index || 0)))] || images[0];
+    if (target) window.open(target, '_blank', 'noopener');
+}
+
+async function saveRuleVisualConfig(keyword) {
+    await safeRequest(`/api/rules/${encodeURIComponent(keyword)}/visual`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: true, threshold: getRuleVisualThreshold(keyword) }),
+    }, '保存图片识别配置失败');
+    await loadBaseData();
+}
+
+function renderStats() {
+    const s = state.stats || {};
+    $('statSearches').textContent = s.total_searches ?? 0;
+    $('statItems').textContent = s.total_items ?? 0;
+    $('statToday').textContent = s.today_items ?? 0;
+    $('statMatches').textContent = s.total_matches ?? 0;
+    $('statAvg').textContent = money(s.overall_avg_price);
+    $('statFavs').textContent = s.total_favorites ?? 0;
+}
+
+function renderRuleVisual(r) {
+    const visual = r.visual || {};
+    const images = Array.isArray(visual.images) ? visual.images.filter((item) => item && item.image_url) : [];
+    const hasImage = Boolean(visual.has_image || images.length || visual.image_url);
+    const enabled = visual.enabled !== false;
+    const shouldUse = Boolean(visual.should_use_visual || (enabled && hasImage));
+    const modelReady = Boolean(visual.model_ready);
+    const effective = visual.effective !== undefined ? Boolean(visual.effective) : shouldUse && modelReady;
+    const threshold = Number(visual.threshold || 0.79);
+    const thresholdText = Number.isFinite(threshold) ? threshold.toFixed(2) : '0.79';
+    const visibleImages = images.length ? images : (visual.image_url ? [{ id: 0, image_url: visual.image_url }] : []);
+    const imageCount = Number(visual.image_count || visibleImages.length || 0);
+    const maxImages = Number(visual.max_images || 10);
+    const statusClass = effective ? 'ok' : hasImage && enabled ? 'warn' : 'neutral';
+    const statusText = visual.status_text || (!hasImage
+        ? '未配置图片'
+        : !enabled
+            ? '图片已上传未启用'
+            : modelReady
+                ? '图片识别生效中'
+                : '图片已上传，模型未就绪');
+    return `
+        <div class="visual-cell">
+            <div class="visual-strip-row">
+                <div class="visual-strip-viewport">
+                    <div class="visual-strip">
+                        ${visibleImages.length ? visibleImages.map((image, index) => `
+                            <span class="visual-image-wrap">
+                                <img class="visual-thumb" src="${escapeHtml(image.image_url)}" alt="" data-preview-visual="${escapeHtml(r.keyword)}" data-preview-index="${index}" onerror="this.replaceWith(Object.assign(document.createElement('div'), { className: 'visual-placeholder', textContent: '无图' }))">
+                                ${Number(image.id || 0) > 0 ? `<button class="visual-image-remove" title="删除此图" data-remove-visual-image="${escapeHtml(r.keyword)}" data-image-id="${escapeHtml(image.id)}">×</button>` : ''}
+                            </span>
+                        `).join('') : '<div class="visual-placeholder">未配</div>'}
+                    </div>
+                </div>
+                ${imageCount > 0 ? `<span class="visual-count-chip">${imageCount}/${maxImages}</span>` : ''}
+            </div>
+            <div class="visual-main">
+                <div>
+                    <span class="pill ${statusClass}">
+                        <span class="dot"></span><span>${escapeHtml(statusText)}</span>
+                    </span>
+                </div>
+                <div class="visual-actions">
+                    <input class="threshold-input" type="number" min="0" max="1" step="0.01" value="${escapeHtml(thresholdText)}" data-visual-threshold="${escapeHtml(r.keyword)}" title="相似度阈值">
+                    <button class="ghost" data-save-visual="${escapeHtml(r.keyword)}">保存阈值</button>
+                    <button class="secondary" data-upload-visual="${escapeHtml(r.keyword)}" ${imageCount >= maxImages ? 'disabled' : ''}>${hasImage ? '添加图片' : '上传图片'}</button>
+                    ${hasImage ? `<button class="ghost" data-remove-visual="${escapeHtml(r.keyword)}">删除全部</button>` : ''}
+                </div>
+                <div class="muted">阈值 ${escapeHtml(thresholdText)} · ${imageCount}/${maxImages} 张${visual.updated_at ? ` · ${escapeHtml(visual.updated_at)}` : ''}</div>
+            </div>
+        </div>
+    `;
+}
+
+function renderRules() {
+    $('rulesBody').innerHTML = state.rules.length ? state.rules.map((r) => `
+        <tr>
+            <td><strong>${escapeHtml(r.keyword)}</strong></td>
+            <td>${r.match_mode === 'loose' ? '模糊匹配' : '精准匹配'}</td>
+            <td>${money(r.min_price)} - ${money(r.max_price)}</td>
+            <td>${renderRuleVisual(r)}</td>
+            <td><button class="danger" data-delete-rule="${escapeHtml(r.keyword)}">删除</button></td>
+        </tr>
+    `).join('') : `<tr><td colspan="5" class="empty">暂无规则</td></tr>`;
+}
+
+function renderHistory() {
+    $('popularKeywords').innerHTML = state.popular.length ? state.popular.map((item) =>
+        `<span class="pill ok">${escapeHtml(item.keyword)} (${item.count})</span>`
+    ).join('') : '<span class="muted">暂无热门关键词</span>';
+    $('historyList').innerHTML = state.history.length ? state.history.map((item) => `
+        <div class="history-row">
+            <div><strong>${escapeHtml(item.keyword)}</strong><div class="muted">${escapeHtml(item.search_time)}</div></div>
+            <div class="muted">${Number(item.result_count || 0)} 条结果</div>
+        </div>
+    `).join('') : '<div class="empty">暂无搜索历史</div>';
+}
+
+function renderKeywordStats() {
+    const maxHits = Math.max(1, ...state.keywordStats.map((item) => Number(item.total_matches || 0)));
+    $('statsBars').innerHTML = state.keywordStats.length ? state.keywordStats.slice(0, 10).map((item) => {
+        const hits = Number(item.total_matches || 0);
+        return `<div class="bar-row"><div class="truncate">${escapeHtml(item.keyword)}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((hits / maxHits) * 100)}%"></div></div><div>${hits}</div></div>`;
+    }).join('') : '<div class="empty">暂无统计数据</div>';
+    $('keywordStatsBody').innerHTML = state.keywordStats.length ? state.keywordStats.map((s) => `
+        <tr><td>${escapeHtml(s.keyword)}</td><td>${s.total_scraped ?? 0}</td><td>${s.total_matches ?? 0}</td><td>${money(s.avg_price)}</td><td>${money(s.min_price)}</td><td>${money(s.max_price)}</td><td>${escapeHtml(s.last_scraped || '-')}</td></tr>
+    `).join('') : `<tr><td colspan="7" class="empty">暂无统计数据</td></tr>`;
+}
+
+function renderFavorites() {
+    const q = $('favFilter').value.trim().toLowerCase();
+    const sort = $('favSort').value;
+    let list = state.favorites.filter((item) => !q || String(item.title || '').toLowerCase().includes(q));
+    if (sort === 'price_asc') list = list.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+    else if (sort === 'price_desc') list = list.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+    else list = list.sort((a, b) => new Date(String(b.add_time || '').replace(/-/g, '/')) - new Date(String(a.add_time || '').replace(/-/g, '/')));
+    $('favoritesList').innerHTML = list.length ? list.map((item) => `
+        <div class="fav-row">
+            <div class="fav-main">
+                <img src="${escapeHtml(item.image_url || '')}" alt="" onerror="this.style.visibility='hidden'">
+                <div style="min-width:0"><div class="truncate"><strong>${escapeHtml(item.title)}</strong></div><div class="muted">${money(item.price)} · ${escapeHtml(item.add_time || '-')}</div></div>
+            </div>
+            <button class="danger" data-remove-fav="${escapeHtml(item.item_id)}">删除</button>
+        </div>
+    `).join('') : '<div class="empty">暂无收藏商品</div>';
+}
+
+function renderAccounts() {
+    const selectedAccount = getSelectedAccount();
+    $('deleteAccountBtn').disabled = !selectedAccount;
+    $('unfreezeAccountBtn').disabled = !selectedAccount;
+    $('saveAccountRunDurationBtn').disabled = !selectedAccount;
+    $('accountRunMinutes').disabled = !selectedAccount;
+    $('selectedAccountPanel').innerHTML = selectedAccount
+        ? `<strong>#${escapeHtml(selectedAccount.account_no || selectedAccount.id)}</strong><span class="muted">${escapeHtml(selectedAccount.profile_dir || selectedAccount.phone_tail || 'Cookie 兜底账号')}</span>`
+        : '<strong>未选择账号</strong><span class="muted">从下方账号列表中选择一行</span>';
+    if (document.activeElement !== $('accountRunMinutes')) {
+        $('accountRunMinutes').value = selectedAccount ? durationSecondsToMinutes(selectedAccount.run_duration_seconds) : '';
+    }
+    $('accountsBody').innerHTML = state.accounts.length ? state.accounts.map((c) => {
+        const accountStatus = c.effective_status || c.status || '-';
+        return `
+        <tr data-account-id="${c.id}" class="${state.selectedAccountId === c.id ? 'selected' : ''}">
+            <td>#${escapeHtml(c.account_no || c.id)}</td>
+            <td>${escapeHtml(c.phone_tail || '-')}</td>
+            <td>${escapeHtml(c.note || '-')}</td>
+            <td><span class="pill ${accountStatus === '正常' ? 'ok' : 'warn'}">${escapeHtml(accountStatus)}</span></td>
+            <td><span class="duration-chip">${escapeHtml(formatRunDuration(c.run_duration_seconds))}</span></td>
+            <td>${escapeHtml(c.profile_dir || '-')}</td>
+            <td>${escapeHtml(c.last_used_time || '-')}</td>
+            <td>${renderCheckResult(c.last_check_result, c.last_check_time)}</td>
+        </tr>
+    `; }).join('') : `<tr><td colspan="8" class="empty">暂无账号，请使用账号配置中心创建 Profile 或导入 Cookie。</td></tr>`;
+}
+
+function renderLogs() {
+    $('logConsole').innerHTML = state.logs.length ? state.logs.map((log) => `
+        <div class="log-item">
+            <span class="log-time">[${escapeHtml(log.time || new Date().toLocaleTimeString('zh-CN', { hour12: false }))}]</span>
+            <span class="log-reason">${escapeHtml(log.reason || log.level || '-')}</span>
+            <span class="log-title">${escapeHtml(log.title || log.msg || '')}</span>
+            <span>${log.price ? money(log.price) : ''}</span>
+        </div>
+    `).join('') : '<div class="empty">等待日志推送...</div>';
+    const el = $('logConsole');
+    el.scrollTop = el.scrollHeight;
+}
+
+function visualLogStatus(log) {
+    const countText = Number(log.image_count || 0) > 0
+        ? ` · ${Number(log.compared_count || 0)}/${Number(log.image_count || 0)}张`
+        : '';
+    const bestText = Number(log.best_ref_image_id || 0) > 0 ? ` · 图#${Number(log.best_ref_image_id)}` : '';
+    if (log.fail_open) return { cls: 'warn', text: '放过', detail: `${log.reason || 'fail_open'}${countText}` };
+    if (log.required && log.matched) return { cls: 'ok', text: '图片命中', detail: `${log.reason || ''}${countText}${bestText}` };
+    if (log.required && !log.matched) return { cls: 'bad', text: '图片过滤', detail: `${log.reason || ''}${countText}${bestText}` };
+    return { cls: 'neutral', text: '未进入模型', detail: log.reason || '' };
+}
+
+function renderVisualLogs() {
+    const logs = state.visualLogs || [];
+    const activeCount = state.rules.filter((rule) => {
+        const visual = rule.visual || {};
+        return visual.effective !== undefined
+            ? Boolean(visual.effective)
+            : Boolean(visual.enabled && visual.has_image && visual.model_ready);
+    }).length;
+    const configuredCount = state.rules.filter((rule) => Boolean(rule.visual?.has_image)).length;
+    const failOpenCount = logs.filter((log) => log.fail_open).length;
+    $('visualEffectSummary').innerHTML = [
+        `<span class="pill ${activeCount ? 'ok' : configuredCount ? 'warn' : 'neutral'}"><span class="dot"></span><span>生效规则 ${activeCount}/${configuredCount}</span></span>`,
+        `<span class="pill ${failOpenCount ? 'warn' : 'neutral'}"><span class="dot"></span><span>最近放过 ${failOpenCount}</span></span>`,
+        logs[0]?.created_at ? `<span class="muted">最近识别：${escapeHtml(logs[0].created_at)}</span>` : '<span class="muted">暂无图片识别记录</span>',
+    ].join('');
+    $('visualLogsBody').innerHTML = logs.length ? logs.map((log) => {
+        const status = visualLogStatus(log);
+        const score = log.score == null ? '-' : Number(log.score).toFixed(3);
+        const threshold = log.threshold == null ? '' : ` / ${Number(log.threshold).toFixed(2)}`;
+        return `
+            <tr>
+                <td>${escapeHtml(log.created_at || '-')}</td>
+                <td><strong>${escapeHtml(log.keyword || '-')}</strong></td>
+                <td><span class="pill ${status.cls}"><span class="dot"></span><span>${escapeHtml(status.text)}</span></span><div class="muted visual-log-reason">${escapeHtml(status.detail)}</div></td>
+                <td>${escapeHtml(score)}${escapeHtml(threshold)}</td>
+                <td>${Number(log.duration_ms || 0)}ms${log.cache_hit ? ' · 缓存' : ''}</td>
+                <td class="truncate">${escapeHtml(log.title || log.item_id || '-')}</td>
+            </tr>
+        `;
+    }).join('') : `<tr><td colspan="6" class="empty">暂无图片识别记录。只有配置了图片的规则命中关键词和价格后，才会出现在这里。</td></tr>`;
+}
+
+async function loadVisualLogs() {
+    if (state.exiting) return;
+    const res = await safeRequest('/api/visual_match_logs?limit=30', {}, '加载图片识别记录失败');
+    state.visualLogs = Array.isArray(res.data) ? res.data : [];
+    renderVisualLogs();
+}
+
+async function loadBaseData() {
+    if (state.exiting) return;
+    const [rulesRes, settingsRes, statsRes] = await Promise.all([
+        safeRequest('/api/rules', {}, '加载规则失败'),
+        safeRequest('/api/settings', {}, '加载配置失败'),
+        safeRequest('/api/overall_stats', {}, '加载统计失败'),
+    ]);
+    state.rules = Array.isArray(rulesRes.data) ? rulesRes.data : [];
+    const cfg = settingsRes.data || {};
+    $('pollMin').value = cfg.poll_min ?? 10;
+    $('pollMax').value = cfg.poll_max ?? 20;
+    $('restTime').value = cfg.rest_time ?? 30;
+    state.stats = statsRes.data || {};
+    renderRules();
+    renderStats();
+    loadVisualModelStatus().catch((error) => console.warn('[visual-model-status-error]', error));
+    loadVisualLogs().catch((error) => console.warn('[visual-logs-error]', error));
+}
+
+async function loadStatus() {
+    if (state.exiting) return;
+    const [data, pairing] = await Promise.all([
+        safeRequest('/api/system_status', {}, '加载系统状态失败'),
+        safeRequest('/api/auth/pairing', {}, '加载 App 配对码失败'),
+    ]);
+    setPill('appPill', !!data.app_online, data.app_online ? 'App 在线' : 'App 离线');
+    if (data.enabled === false) {
+        setPill('crawlerPill', false, '爬虫已停止', true);
+    } else {
+        setPill('crawlerPill', !!data.crawler_online, data.crawler_online ? '爬虫在线' : '爬虫离线');
+    }
+    applyPairingSnapshot(pairing?.data || {});
+}
+
+async function loadHistory() {
+    if (state.exiting) return;
+    const [historyRes, popularRes] = await Promise.all([
+        safeRequest('/api/search_history?limit=50', {}, '加载历史失败'),
+        safeRequest('/api/popular_keywords?limit=10', {}, '加载热门关键词失败'),
+    ]);
+    state.history = Array.isArray(historyRes.data) ? historyRes.data : [];
+    state.popular = Array.isArray(popularRes.data) ? popularRes.data : [];
+    renderHistory();
+}
+
+async function loadKeywordStats() {
+    if (state.exiting) return;
+    const res = await safeRequest('/api/keyword_stats', {}, '加载关键词统计失败');
+    state.keywordStats = Array.isArray(res.data) ? res.data : [];
+    renderKeywordStats();
+}
+
+async function loadFavorites() {
+    if (state.exiting) return;
+    const res = await safeRequest('/api/favorites', {}, '加载收藏失败');
+    state.favorites = Array.isArray(res.data) ? res.data : [];
+    renderFavorites();
+}
+
+async function loadAccounts() {
+    if (state.exiting) return;
+    const res = await safeRequest('/api/cookies', {}, '加载账号失败');
+    state.accounts = Array.isArray(res.data) ? res.data : [];
+    if (state.selectedAccountId && !getSelectedAccount()) {
+        state.selectedAccountId = null;
+    }
+    renderAccounts();
+}
+
+function switchView(name) {
+    document.querySelectorAll('.nav').forEach((btn) => btn.classList.toggle('active', btn.dataset.view === name));
+    document.querySelectorAll('.view').forEach((view) => view.classList.toggle('active', view.id === `view-${name}`));
+    if (name === 'history') loadHistory();
+    if (name === 'stats') loadKeywordStats();
+    if (name === 'favorites') loadFavorites();
+    if (name === 'accounts') loadAccounts();
+}
+
+function connectAdminWs() {
+    if (state.exiting) return;
+    if (state.adminWs) return;
+    const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    state.adminWs = new WebSocket(`${protocol}//${location.host}/ws/admin?access_token=${encodeURIComponent(ADMIN_TOKEN)}`);
+    state.adminWs.onopen = () => {
+        showError('');
+        state.pingTimer = setInterval(() => {
+            if (state.adminWs?.readyState === WebSocket.OPEN) state.adminWs.send('ping');
+        }, 30000);
+    };
+    state.adminWs.onmessage = (event) => {
+        if (state.exiting) return;
+        if (event.data === 'pong') return;
+        try {
+            const payload = JSON.parse(event.data);
+            if (payload.action === 'rules_updated') { loadBaseData(); return; }
+            if (payload.action === 'crawler_status') { loadStatus(); return; }
+            if (payload.action === 'visual_log') { loadVisualLogs(); return; }
+            state.logs.push(payload);
+            state.logs = state.logs.slice(-220);
+            renderLogs();
+        } catch (error) {
+            console.error('[ws-message-error]', error);
+        }
+    };
+    state.adminWs.onerror = () => showError('管理后台 WebSocket 连接异常');
+    state.adminWs.onclose = () => {
+        if (state.pingTimer) clearInterval(state.pingTimer);
+        state.pingTimer = null;
+        state.adminWs = null;
+        if (state.exiting) return;
+        state.reconnectTimer = setTimeout(connectAdminWs, 3000);
+    };
+}
+
+document.addEventListener('click', async (event) => {
+    const nav = event.target.closest('.nav');
+    if (nav) return switchView(nav.dataset.view);
+    const uploadVisual = event.target.closest('[data-upload-visual]');
+    if (uploadVisual) {
+        state.pendingVisualKeyword = uploadVisual.dataset.uploadVisual || '';
+        $('ruleVisualFileInput').click();
+        return;
+    }
+    const previewVisual = event.target.closest('[data-preview-visual]');
+    if (previewVisual) {
+        previewRuleVisualImages(previewVisual.dataset.previewVisual || '', previewVisual.dataset.previewIndex || 0);
+        return;
+    }
+    const removeVisualImage = event.target.closest('[data-remove-visual-image]');
+    if (removeVisualImage && confirm('确定删除这张参考图？')) {
+        await removeRuleVisualImage(removeVisualImage.dataset.removeVisualImage, removeVisualImage.dataset.imageId);
+        return;
+    }
+    const removeVisual = event.target.closest('[data-remove-visual]');
+    if (removeVisual && confirm('确定删除该规则的全部图片识别参考图？')) {
+        await removeRuleVisualImages(removeVisual.dataset.removeVisual);
+        return;
+    }
+    const saveVisual = event.target.closest('[data-save-visual]');
+    if (saveVisual) {
+        await saveRuleVisualConfig(saveVisual.dataset.saveVisual);
+        return;
+    }
+    const deleteRule = event.target.closest('[data-delete-rule]');
+    if (deleteRule && confirm('确定删除该规则？')) {
+        await safeRequest(`/api/rules/${encodeURIComponent(deleteRule.dataset.deleteRule)}`, { method: 'DELETE' }, '删除规则失败');
+        await loadBaseData();
+    }
+    const removeFav = event.target.closest('[data-remove-fav]');
+    if (removeFav && confirm('确定删除该收藏？')) {
+        await safeRequest(`/api/favorites/${encodeURIComponent(removeFav.dataset.removeFav)}`, { method: 'DELETE' }, '删除收藏失败');
+        await loadFavorites();
+        await loadBaseData();
+    }
+    const accountRow = event.target.closest('[data-account-id]');
+    if (accountRow) {
+        state.selectedAccountId = Number(accountRow.dataset.accountId);
+        renderAccounts();
+    }
+});
+
+$('refreshBtn').onclick = () => Promise.allSettled([loadBaseData(), loadStatus()]);
+$('pairingPill').onclick = copyPairingCode;
+$('safeExitBtn').onclick = safeExitSystem;
+$('startMonitorProfileBtn').onclick = async () => {
+    const btn = $('startMonitorProfileBtn');
+    btn.disabled = true;
+    setActionFeedback('monitorStartStatus', '正在请求后端启动 READY Profile 浏览器实例...', 'warn');
+    try {
+        const res = await safeRequest('/api/monitor/start_profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ auth_token: ADMIN_TOKEN }),
+        }, '启动浏览器实例失败');
+        if (res.status === 'success') {
+            setActionFeedback('monitorStartStatus', '已启动一个 READY Profile 浏览器实例，等待脚本回传。', 'ok');
+        } else if (res.status === 'already_running') {
+            const accountNo = res.data?.account_no || res.data?.id || '';
+            setActionFeedback('monitorStartStatus', accountNo ? `检测到账号 #${accountNo} 正在回传，无需重复启动。` : '检测到已有浏览器实例正在回传，无需重复启动。', 'ok');
+        } else if (res.status === 'no_profile') {
+            setActionFeedback('monitorStartStatus', '没有可启动的 READY Profile，请先到账号配置中心完成登录。', 'bad');
+        } else {
+            setActionFeedback('monitorStartStatus', `后端返回异常状态：${res.status || 'unknown'}（code=${res.code ?? '-'}）`, 'bad');
+        }
+        await Promise.allSettled([loadStatus(), loadAccounts()]);
+    } catch (error) {
+        setActionFeedback('monitorStartStatus', `启动失败：${error.message}`, 'bad');
+    } finally {
+        btn.disabled = false;
+    }
+};
+$('reloadRulesBtn').onclick = loadBaseData;
+$('reloadVisualLogsBtn').onclick = loadVisualLogs;
+$('autoSetupVisualModelBtn').onclick = startVisualAutoSetup;
+$('checkVisualModelBtn').onclick = checkVisualModelConfig;
+$('uninstallVisualModelBtn').onclick = uninstallVisualModelConfig;
+$('cancelVisualModelSetupBtn').onclick = cancelVisualAutoSetup;
+$('ruleVisualFileInput').onchange = async () => {
+    const files = Array.from($('ruleVisualFileInput').files || []);
+    const keyword = state.pendingVisualKeyword;
+    if (!files.length || !keyword) {
+        $('ruleVisualFileInput').value = '';
+        state.pendingVisualKeyword = '';
+        return;
+    }
+    try {
+        await uploadRuleVisualImages(keyword, files);
+    } catch (error) {
+        $('ruleVisualFileInput').value = '';
+        state.pendingVisualKeyword = '';
+    }
+};
+$('reloadHistoryBtn').onclick = loadHistory;
+$('reloadStatsBtn').onclick = loadKeywordStats;
+$('reloadFavoritesBtn').onclick = loadFavorites;
+$('reloadAccountsBtn').onclick = loadAccounts;
+$('favFilter').oninput = renderFavorites;
+$('favSort').onchange = renderFavorites;
+
+$('clearCacheBtn').onclick = async () => {
+    if (!confirm('确定清理商品缓存？')) return;
+    const res = await safeRequest('/api/clear_cache', { method: 'POST' }, '清理缓存失败');
+    alert(res.msg || '缓存已清理');
+};
+
+$('saveSettingsBtn').onclick = async () => {
+    const pollMin = Number($('pollMin').value);
+    const pollMax = Number($('pollMax').value);
+    const restTime = Number($('restTime').value);
+    if (!Number.isFinite(pollMin) || !Number.isFinite(pollMax) || !Number.isFinite(restTime) || pollMin < 1 || pollMax < 1 || restTime < 0 || pollMin > pollMax) {
+        return showError('保存配置失败: 请填写有效的轮询时间');
+    }
+    await safeRequest('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            poll_min: pollMin,
+            poll_max: pollMax,
+            rest_time: restTime,
+        }),
+    }, '保存配置失败');
+    alert('配置已保存');
+};
+
+$('saveRuleBtn').onclick = async () => {
+    const keyword = $('ruleKeyword').value.trim();
+    const minRaw = $('ruleMin').value.trim();
+    const maxRaw = $('ruleMax').value.trim();
+    const minPrice = Number(minRaw);
+    const maxPrice = Number(maxRaw);
+    if (!keyword) return showError('保存规则失败: 请填写关键词');
+    if (minRaw === '' || maxRaw === '' || !Number.isFinite(minPrice) || !Number.isFinite(maxPrice)) {
+        return showError('保存规则失败: 请填写有效价格区间');
+    }
+    if (minPrice < 0 || maxPrice < 0 || minPrice > maxPrice) {
+        return showError('保存规则失败: 价格区间不合法');
+    }
+    await safeRequest('/api/rules', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            keyword,
+            min_price: minPrice,
+            max_price: maxPrice,
+            exclude_words: $('ruleExclude').value,
+            match_mode: $('ruleMode').value,
+        }),
+    }, '保存规则失败');
+    $('ruleKeyword').value = '';
+    await loadBaseData();
+};
+
+$('clearHistoryBtn').onclick = async () => {
+    if (!confirm('确定清空搜索历史？')) return;
+    await safeRequest('/api/search_history', { method: 'DELETE' }, '清空历史失败');
+    await loadHistory();
+};
+
+$('addCookieBtn').onclick = async () => {
+    const cookie = $('cookieText').value.trim();
+    if (!cookie) return alert('请输入 cookie');
+    await safeRequest('/api/cookies', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cookie_text: cookie, phone_tail: $('cookieTail').value, note: $('cookieNote').value }),
+    }, '添加账号失败');
+    $('cookieText').value = '';
+    $('cookieTail').value = '';
+    $('cookieNote').value = '';
+    await loadAccounts();
+};
+
+$('batchImportBtn').onclick = async () => {
+    const data = $('batchData').value.trim();
+    if (!data) return alert('请输入导入数据');
+    await safeRequest('/api/cookies/batch_import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data }),
+    }, '批量导入失败');
+    $('batchData').value = '';
+    await loadAccounts();
+};
+
+$('deleteAccountBtn').onclick = async () => {
+    if (!state.selectedAccountId || !confirm('确定删除选中账号？')) return;
+    await safeRequest(`/api/cookies/${state.selectedAccountId}`, { method: 'DELETE' }, '删除账号失败');
+    state.selectedAccountId = null;
+    await loadAccounts();
+};
+
+$('unfreezeAccountBtn').onclick = async () => {
+    if (!state.selectedAccountId) return;
+    await safeRequest(`/api/cookies/${state.selectedAccountId}/unfreeze`, { method: 'POST' }, '解冻账号失败');
+    await loadAccounts();
+};
+
+$('saveAccountRunDurationBtn').onclick = async () => {
+    const account = getSelectedAccount();
+    if (!account) return alert('请先选择账号');
+    const minutes = Number($('accountRunMinutes').value);
+    if (!Number.isFinite(minutes) || minutes < 0) return alert('运行时间不能小于 0');
+    const seconds = Math.round(minutes * 60);
+    await safeRequest(`/api/accounts/${encodeURIComponent(account.account_no || account.id)}/run_duration`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ auth_token: ADMIN_TOKEN, run_duration_seconds: seconds }),
+    }, '保存账号运行时间失败');
+    await loadAccounts();
+    alert('账号运行时间已保存');
+};
+
+connectAdminWs();
+Promise.allSettled([loadBaseData(), loadStatus()]);
+scheduleVisualSetupPoll();
+state.pairingTimer = setInterval(renderPairingPill, 1000);
+state.mainTimer = setInterval(() => {
+    if (!state.exiting) Promise.allSettled([loadBaseData(), loadStatus()]);
+}, 10000);
+</script>
+</body>
+</html>

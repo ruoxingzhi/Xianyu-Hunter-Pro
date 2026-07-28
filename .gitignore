@@ -1,0 +1,56 @@
+# Runtime data
+runtime/data/
+runtime/profiles/
+runtime/backup/
+runtime/tmp/
+src/server/*.db
+src/server/*.db-*
+*.db
+*.db-*
+
+# Python cache/test cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build/release outputs
+artifacts/
+archive/
+packaging/pyinstaller/*/
+packaging/pyinstaller/*.toc
+
+# HBuilderX generated files
+src/mobile_app/unpackage/cache/
+src/mobile_app/unpackage/dist/
+src/mobile_app/unpackage/release/
+src/mobile_app/.hbuilderx/
+
+# Local environment
+.venv/
+venv/
+.env
+.env.*
+.idea/
+.vscode/
+*.log
+*.onnx
+*.download
+*.tmp
+
+# Sensitive credentials & handoff docs (绝不入库)
+AGENT_HANDOFF.md
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+.local/
+.claude/
+
+# APK 构建产物 (不入库，仓库 clone 后用 build_release.py --apk-mode existing)
+*.apk
+__UNI__*.apk
