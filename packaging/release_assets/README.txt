@@ -2,7 +2,7 @@ Xianyu Hunter Pro - Windows Release
 ===================================
 
 This project is open source under the MIT License.
-Source and releases: https://github.com/ruoxinzhi/Xianyu-Hunter-Pro
+Source and releases: https://github.com/ruoxingzhi/Xianyu-Hunter-Pro
 
 Package contents
 ----------------

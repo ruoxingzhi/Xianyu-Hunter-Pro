@@ -27,4 +27,4 @@ Initial open-source release.
 - Replaced shared credentials with locally generated tokens and explicit App pairing.
 - Added private security reporting guidance and release secret scanning.
 
-[1.11.0]: https://github.com/ruoxinzhi/Xianyu-Hunter-Pro/releases/tag/v1.11.0
+[1.11.0]: https://github.com/ruoxingzhi/Xianyu-Hunter-Pro/releases/tag/v1.11.0

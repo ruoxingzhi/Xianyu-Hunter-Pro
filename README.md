@@ -36,7 +36,7 @@ flowchart LR
 
 ## 下载与使用
 
-请从 [GitHub Releases](https://github.com/ruoxinzhi/Xianyu-Hunter-Pro/releases) 下载：
+请从 [GitHub Releases](https://github.com/ruoxingzhi/Xianyu-Hunter-Pro/releases) 下载：
 
 - `XianyuHunterPro-v1.11.0-Windows-x64.zip`：Windows 主程序和浏览器扩展。
 - `XianyuHunterPro-v1.11.0-Android-v4.0.1.apk`：Android 客户端。
@@ -65,7 +65,7 @@ Windows 端首次使用：
 ### 启动
 
 ```powershell
-git clone https://github.com/ruoxinzhi/Xianyu-Hunter-Pro.git
+git clone https://github.com/ruoxingzhi/Xianyu-Hunter-Pro.git
 cd Xianyu-Hunter-Pro
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
